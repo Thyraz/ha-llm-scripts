@@ -16,7 +16,12 @@ llmtool_entity_index:
     time range, call Long-Term Aggregated Statistics with aggregation_type=change
     instead of answering from the current state.
 
-    Use verbosity=detailed when you need operational fields. For climate.*
+    Both compact and detailed include brightness_pct for light.* entities that
+    are on and report brightness. This is a whole percentage, rounded to the
+    nearest percent with a minimum of 1%. Off, unknown, unavailable, or missing
+    brightness means the field is omitted.
+
+    Use verbosity=detailed when you need additional operational fields. For climate.*
     entities, detailed may include current_temperature and temperature. For
     media_player.* entities, detailed may include volume_level,
     is_volume_muted, media_title, media_album_name, shuffle, repeat, and
@@ -48,12 +53,14 @@ llmtool_entity_index:
           - entity_id: light.light1
             friendly_name: Light1
             state: "on"
+            brightness_pct: 50
             matched_labels:
               - LivingRoom
               - Light
           - entity_id: light.light2
             friendly_name: Light2
             state: "on"
+            brightness_pct: 100
             matched_labels:
               - LivingRoom
               - Light
@@ -128,9 +135,9 @@ llmtool_entity_index:
     verbosity:
       name: Verbosity
       description: >
-        'id_only' returns entity IDs, compact returns common fields, detailed adds
-        safe operational fields such as climate temperatures or media-player
-        playback state.
+        'id_only' returns entity IDs, compact returns common fields including
+        light brightness_pct when available, detailed adds safe operational
+        fields such as climate temperatures or media-player playback state.
       required: false
       default: compact
       example: compact
@@ -318,6 +325,7 @@ llmtool_entity_index:
               'current_temperature': state_attr(entity_id, 'current_temperature'),
               'temperature': state_attr(entity_id, 'temperature'),
               'current_position': state_attr(entity_id, 'current_position'),
+              'brightness': state_attr(entity_id, 'brightness'),
               'volume_level': state_attr(entity_id, 'volume_level'),
               'is_volume_muted': state_attr(entity_id, 'is_volume_muted'),
               'media_title': state_attr(entity_id, 'media_title'),

@@ -89,6 +89,14 @@ Entity Index helps an Assistant find Home Assistant entities it is allowed to kn
 - `unknown` and `unavailable` are included unless `state_filter` excludes them.
 - `compact` and `detailed` include `current_position` for `cover.*` when
   available because cover state alone is too lossy for position-aware covers.
+- `compact` and `detailed` include `brightness_pct` for `light.*` entities that
+  are on and report numeric brightness. The percentage unit is explicit so
+  Assistants cannot mistake HA's native scale for percent.
+- Light brightness uses `max(1, round(brightness * 100 / 255))`: nearest whole
+  percent, with a minimum of 1% so a dim on light never appears to be at 0%.
+- Omit `brightness_pct` when off, unknown, unavailable, or missing numeric
+  brightness. Preserve the entity's `state`; do not infer brightness from it.
+- Native `brightness` is not returned. `id_only` remains entity ID strings.
 - `detailed` adds safe operational fields only: `domain`, `area_id`, `device_id`,
   `unit_of_measurement`, `device_class`, and `state_class` when available.
 - For `climate.*`, `detailed` may also include `current_temperature` and

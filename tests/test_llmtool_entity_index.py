@@ -505,6 +505,80 @@ class EntityIndexHelperTest(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertNotIn("current_position", result["data"]["entities"][0])
 
+    def test_light_brightness_is_rounded_percent_in_compact_and_detailed(self):
+        for verbosity in ["compact", "detailed"]:
+            for brightness, expected in [(1, 1), (127, 50), (128, 50), (254, 100), (255, 100)]:
+                with self.subTest(verbosity=verbosity, brightness=brightness):
+                    result = run_helper(
+                        {
+                            "verbosity": verbosity,
+                            "candidates": [
+                                candidate("light.dimmable", attributes={"brightness": brightness})
+                            ],
+                        }
+                    )
+
+                    self.assertTrue(result["success"])
+                    entity = result["data"]["entities"][0]
+                    self.assertEqual(expected, entity["brightness_pct"])
+                    self.assertIsInstance(entity["brightness_pct"], int)
+                    self.assertNotIn("brightness", entity)
+
+    def test_light_brightness_is_omitted_when_not_on_or_not_numeric(self):
+        for verbosity in ["compact", "detailed"]:
+            for state, attributes in [
+                ("off", {"brightness": 128}),
+                ("unknown", {"brightness": 128}),
+                ("unavailable", {"brightness": 128}),
+                ("on", {}),
+                ("on", {"brightness": None}),
+                ("on", {"brightness": "128"}),
+                ("on", {"brightness": True}),
+            ]:
+                with self.subTest(verbosity=verbosity, state=state, attributes=attributes):
+                    result = run_helper(
+                        {
+                            "verbosity": verbosity,
+                            "candidates": [
+                                candidate("light.dimmable", state=state, attributes=attributes)
+                            ],
+                        }
+                    )
+
+                    self.assertTrue(result["success"])
+                    entity = result["data"]["entities"][0]
+                    self.assertEqual(state, entity["state"])
+                    self.assertNotIn("brightness_pct", entity)
+                    self.assertNotIn("brightness", entity)
+
+    def test_light_brightness_is_domain_limited(self):
+        for verbosity in ["compact", "detailed"]:
+            with self.subTest(verbosity=verbosity):
+                result = run_helper(
+                    {
+                        "verbosity": verbosity,
+                        "candidates": [
+                            candidate("sensor.brightness", attributes={"brightness": 128})
+                        ],
+                    }
+                )
+
+                self.assertTrue(result["success"])
+                entity = result["data"]["entities"][0]
+                self.assertNotIn("brightness_pct", entity)
+                self.assertNotIn("brightness", entity)
+
+    def test_id_only_result_omits_light_brightness(self):
+        result = run_helper(
+            {
+                "verbosity": "id_only",
+                "candidates": [candidate("light.dimmable", attributes={"brightness": 128})],
+            }
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(["light.dimmable"], result["data"]["entities"])
+
     def test_compact_result_omits_detailed_climate_and_media_fields(self):
         result = run_helper(
             {

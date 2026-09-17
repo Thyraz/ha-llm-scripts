@@ -3,6 +3,10 @@
 Checked: 2026-08-02
 Docs version shown by Home Assistant pages: 2026.7.4
 
+Light brightness checked: 2026-09-17. Sources: unversioned developer docs and
+Home Assistant Core `dev` branch; this targeted check does not revalidate the
+other entries below.
+
 Use this file as the source ledger for Home Assistant behavior we rely on. Before substantial changes, re-check official docs, release notes, and source for anything touched here.
 
 ## Source policy
@@ -31,6 +35,10 @@ Use this file as the source ledger for Home Assistant behavior we rely on. Befor
   https://www.home-assistant.io/integrations/cover/
 - Home Assistant Cover entity developer docs:
   https://developers.home-assistant.io/docs/core/entity/cover/
+- Home Assistant Light entity developer docs:
+  https://developers.home-assistant.io/docs/core/entity/light/
+- Home Assistant Core Light entity source:
+  https://github.com/home-assistant/core/blob/dev/homeassistant/components/light/__init__.py
 - Home Assistant Weather get forecasts action:
   https://www.home-assistant.io/actions/weather.get_forecasts/
 - Home Assistant Media player integration:
@@ -263,6 +271,11 @@ Use this file as the source ledger for Home Assistant behavior we rely on. Befor
 - Cover entities may expose `current_position` from the cover
   `current_cover_position` property. The position is an integer from 0 to 100,
   where 0 means closed and 100 means fully open. Integrations may omit it.
+- Light entities expose optional native `brightness`, documented as an integer
+  from 1 to 255. In Core's LightEntity state attributes, dimmable lights report
+  `brightness: null` when off; on/off-only lights omit brightness. An on light
+  may also lack numeric brightness, including when its current effect does not
+  support dimming.
 - `weather.get_forecasts` reads forecast data from weather entities and returns
   response data through a response variable.
 - `weather.get_forecasts` requires a forecast `type` in YAML. Documented

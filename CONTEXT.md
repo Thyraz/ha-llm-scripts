@@ -57,8 +57,12 @@ The `AND` or `OR` operator that controls whether Entity Index requires all suppl
 _Avoid_: match mode, label matching mode
 
 **Entity Index operational field**:
-A selected Home Assistant entity attribute that Entity Index may include because it helps an Assistant interpret entity state or choose a safe next action.
+A selected Home Assistant entity attribute, or a value derived from it, that Entity Index may include because it helps an Assistant interpret entity state or choose a safe next action.
 _Avoid_: attribute dump, raw attributes, all attributes
+
+**Entity Index light brightness**:
+A light's reported dimmer level expressed as a percentage in Entity Index responses.
+_Avoid_: dim value, native brightness value, measured light output
 
 **Entity Display State**:
 A Home Assistant entity state rendered for Assistant-facing responses using the user's display precision while keeping Home Assistant's canonical state language.
