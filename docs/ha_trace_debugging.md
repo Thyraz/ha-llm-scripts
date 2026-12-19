@@ -58,6 +58,19 @@ Generic failure patterns:
 Add a subsection here for every tool that needs trace variables or runtime
 checks beyond the generic workflow.
 
+### Hot Water Circulation
+
+The LLM Tool Script emits `llmtool_dhw_circulation_request` and returns
+`data.request_status: submitted`. It does not confirm pump activation.
+
+If the pump does not start, inspect the timed circulation automation's trace:
+its `voice` trigger must exist and pass the same start/extend conditions as
+the wall button. Check that the automation is enabled. Its manual-setting
+priority may intentionally reject the request.
+
+There should be no five-minute wait or direct pump action in this LLM Tool
+Script's trace. Duration and shutdown belong to the timed automation.
+
 ### Entity Index
 
 Useful trace variables:

@@ -16,6 +16,35 @@ Use this file as the source ledger for Home Assistant behavior we rely on. Befor
 - Third-party repos can inspire checks, but do not copy rules into this repo unless they match our script collection and are confirmed against official sources or real HA testing.
 - When checking docs, update the date and Home Assistant docs/source version here.
 
+## Hot Water Circulation: 2026-12-19
+
+Targeted check against Home Assistant Core **2026.12.2**. This does not
+revalidate the older collection-wide notes.
+
+- **verified:** The new script actions pass the live `validate_config`
+  validator without executing the event or controlling a device.
+- **verified:** The circulation automation changed from `ace806cbc4a88f46`
+  to `c39d1cb0082aed81`. Adding the request trigger and extending its three
+  button-only gates preserves its remaining logic. Native condition checks
+  admit `voice`, skip the daily-run check for it, and admit the shared run.
+- **verified:** The live Demo script uses the same `llmtool_*` naming,
+  `mode: parallel`, and structured `stop`/`response_variable` response pattern.
+- **risk:** Event submission has no consumer acknowledgement. The tool returns
+  `request_status: submitted`; it does not prove pump activation. The timed
+  automation's listener must be installed and enabled before Assist exposure.
+- **verified:** The deployed file matches the repository script. The script
+  action takes no parameters. The request listener is enabled and the script
+  appears in the Conversation exposure list. The Home Assistant configuration
+  check passed. No voice request or device action was executed for testing.
+
+Sources:
+
+- https://www.home-assistant.io/docs/scripts/#fire-an-event
+- https://www.home-assistant.io/docs/scripts/#stopping-a-script-sequence
+- https://www.home-assistant.io/voice_control/exposing_scripts_to_llms/
+- Live script/automation config reads, action schema validation, and native
+  condition checks through HA-MCP.
+
 ## Sources checked
 
 - Home Assistant script syntax: https://www.home-assistant.io/docs/scripts/

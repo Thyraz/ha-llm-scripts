@@ -5,6 +5,8 @@ Reusable Home Assistant script collection for LLM-based Assistants.
 This repo gives a Home Assistant admin a ready-to-install LLM Tool library for Assist. The Assistant-facing call details live in each Home Assistant script's Tool description, not in this README.
 
 Included LLM Tools cover entity discovery, option selection, long-term statistics, raw history, calculator, date calculator, calendar events, weather forecasts, notifications, Music Assistant media control, and optional Assistant memory.
+An optional Hot Water Circulation tool requests the installation's existing
+timed circulation run.
 
 ## Install
 
@@ -82,6 +84,13 @@ Optional Memory Manager setup:
 5. Reload scripts or restart Home Assistant.
 6. Run `python_script.reload`.
 7. Expose only `script.llmtool_memory_manager` to Assist.
+
+Optional Hot Water Circulation setup:
+
+Connect the request event to the installation's existing timed circulation
+automation before exposing `script.llmtool_dhw_circulation`. The automation
+owns the run duration and automatic shutdown.
+See [Hot Water Circulation](docs/dhw_circulation.md).
 
 ## Prompt overview
 
@@ -279,6 +288,11 @@ entities. This version supports media_player.* targets through TTS. Use Entity
 Index to find media_player.* entities by room/floor labels, then call
 Notification Manager with exact target_entity_ids. If it returns a TTS setup
 error, report the setup instruction from error and data to the user.
+
+Hot Water Circulation: use when the user asks to start a timed hot-water
+circulation run, for example before showering or washing dishes. Repeating a
+request restarts the configured run duration. A submitted request does not
+confirm that the pump is running.
 
 Media Manager: use for Music Assistant search, library browsing, playback,
 queue checks, queue transfers, playback mode, and media_player grouping. Use Entity Index

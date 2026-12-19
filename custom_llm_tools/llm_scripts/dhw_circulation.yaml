@@ -1,0 +1,33 @@
+llmtool_dhw_circulation:
+  alias: LLM Tool Hot Water Circulation
+  icon: mdi:pump
+  description: >
+    Use Hot Water Circulation when the user asks to start timed domestic
+    hot-water circulation, for example before showering or washing dishes.
+    Call without parameters.
+
+    The configured circulation run turns off automatically. Repeating the
+    request restarts its run duration. Existing manual settings take priority.
+
+    On success, use answer and data.request_status. Submitted means that the
+    request was sent; it does not confirm that the pump has started.
+  mode: parallel
+  sequence:
+    # The installation's timed automation owns duration, manual overrides,
+    # restart recovery, and device actions. See docs/dhw_circulation.md.
+    - alias: Den zeitbegrenzten Warmwasser-Zirkulationslauf anfordern
+      event: llmtool_dhw_circulation_request
+
+    # A bus event has no execution acknowledgement from its consumer.
+    - alias: Die übergebene Startanforderung als strukturierte Antwort aufbereiten
+      variables:
+        dhw_circulation_response:
+          success: true
+          answer: Timed hot-water circulation requested.
+          data:
+            request_status: submitted
+          meta:
+            tool: llmtool_dhw_circulation
+
+    - stop: Hot Water Circulation request submitted
+      response_variable: dhw_circulation_response
